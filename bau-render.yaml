@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: bau-ee-quality-portal
+    runtime: python
+    plan: free
+    region: frankfurt
+    autoDeployTrigger: off
+    buildCommand: python -c "import base64,io,zipfile; zipfile.ZipFile(io.BytesIO(base64.b64decode(open('bau_portal.b64').read()))).extractall('bau_portal')" && pip install -r bau_portal/requirements.txt
+    startCommand: python bau_portal/app.py
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: DATABASE_URL
+        fromDatabase:
+          name: bau-ee-quality-portal-db
+          property: connectionString
+      - key: BAU_SETUP_KEY
+        generateValue: true
+      - key: BAU_ALLOW_PRIVATE_IMPORT
+        value: "1"
